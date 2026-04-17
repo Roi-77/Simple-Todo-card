@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo Task Card</title>
+   <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <article data-testid="test-todo-card">
+        <div class="card-header">
+            <input 
+                type="checkbox" 
+                id="task-complete"
+                data-testid="test-todo-complete-toggle"
+                aria-label="Mark task as complete"
+            >
+            <div class="header-content">
+                <h2 data-testid="test-todo-title">Design new landing page</h2>
+                <div class="priority-status">
+                    <span data-testid="test-todo-priority" class="high" aria-label="Priority: High">High</span>
+                    <span data-testid="test-todo-status" class="in-progress" aria-label="Status: In Progress">In Progress</span>
+                </div>
+            </div>
+        </div>
+
+        <p data-testid="test-todo-description">
+            Create mockups and wireframes for the new landing page redesign. Include mobile and desktop versions.
+        </p>
+
+        <div class="meta-info">
+            <div class="meta-row">
+                <span class="meta-label">Due Date:</span>
+                <time data-testid="test-todo-due-date" datetime="2026-03-01T18:00:00Z">
+                    Due Mar 1, 2026
+                </time>
+            </div>
+            <div class="meta-row">
+                <span class="meta-label">Time Remaining:</span>
+                <span data-testid="test-todo-time-remaining" aria-live="polite">Due in 3 days</span>
+            </div>
+        </div>
+
+        <ul data-testid="test-todo-tags" role="list">
+            <li><span data-testid="test-todo-tag-work">work</span></li>
+            <li><span data-testid="test-todo-tag-urgent">urgent</span></li>
+            <li><span>design</span></li>
+        </ul>
+
+        <div class="actions">
+            <button data-testid="test-todo-edit-button" aria-label="Edit task">
+                Edit
+            </button>
+            <button data-testid="test-todo-delete-button" aria-label="Delete task">
+                Delete
+            </button>
+        </div>
+    </article>
+
+    <script>
+        const checkbox = document.querySelector('input[data-testid="test-todo-complete-toggle"]');
+        const card = document.querySelector('article[data-testid="test-todo-card"]');
+        const statusBadge = document.querySelector('span[data-testid="test-todo-status"]');
+        const timeRemaining = document.querySelector('span[data-testid="test-todo-time-remaining"]');
+        const editBtn = document.querySelector('button[data-testid="test-todo-edit-button"]');
+        const deleteBtn = document.querySelector('button[data-testid="test-todo-delete-button"]');
+
+        // Checkbox toggle
+        checkbox.addEventListener('change', () => {
+            card.classList.toggle('completed');
+            if (checkbox.checked) {
+                statusBadge.textContent = 'Done';
+                statusBadge.className = 'done';
+                statusBadge.setAttribute('aria-label', 'Status: Done');
+            } else {
+                statusBadge.textContent = 'In Progress';
+                statusBadge.className = 'in-progress';
+                statusBadge.setAttribute('aria-label', 'Status: In Progress');
+            }
+        });
+
+        // Update time remaining every 60 seconds
+        function updateTimeRemaining() {
+            const dueDate = new Date('2026-03-01T18:00:00Z');
+            const now = new Date();
+            const diff = dueDate - now;
+
+            if (diff < 0) {
+                const hours = Math.abs(Math.floor(diff / (1000 * 60 * 60)));
+                timeRemaining.textContent = `Overdue by ${hours} hour${hours !== 1 ? 's' : ''}`;
+                timeRemaining.classList.add('urgent');
+            } else if (diff < 60000) {
+                timeRemaining.textContent = 'Due now!';
+                timeRemaining.classList.add('urgent');
+            } else if (diff < 86400000) {
+                timeRemaining.textContent = 'Due tomorrow';
+                timeRemaining.classList.remove('urgent');
+            } else {
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                timeRemaining.textContent = `Due in ${days} day${days !== 1 ? 's' : ''}`;
+                timeRemaining.classList.remove('urgent');
+            }
+        }
+
+        updateTimeRemaining();
+        setInterval(updateTimeRemaining, 60000);
+
+        // Button handlers
+        editBtn.addEventListener('click', () => console.log('Edit clicked'));
+        deleteBtn.addEventListener('click', () => alert('Delete clicked'));
+
+        // Keyboard navigation
+        checkbox.addEventListener('keydown', (e) => {
+            if (e.key === ' ') {
+                e.preventDefault();
+                checkbox.checked = !checkbox.checked;
+                checkbox.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        });
+    </script>
+</body>
+</html>
